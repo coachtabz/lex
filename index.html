@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeStep | Premium Store</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --card-bg: #ffffff;
+            --text: #111111;
+            --accent: #ff3b30;
+            --wa: #25d366;
+            --fb: #0084ff;
+            --glass: rgba(255, 255, 255, 0.8);
+        }
+
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            margin: 0; background: #f4f4f7; color: var(--text); 
+            -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+        }
+
+        /* Fade-in Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header { 
+            padding: 15px 5%; border-bottom: 1px solid rgba(0,0,0,0.05); 
+            position: sticky; top: 0; background: var(--glass); 
+            backdrop-filter: blur(15px); z-index: 1000; text-align: center;
+        }
+
+        .logo { font-weight: 900; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+
+        /* Modern Category Slider */
+        .menu-scroll { 
+            display: flex; gap: 10px; overflow-x: auto; padding: 5px 0 10px; 
+            scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        }
+        .menu-scroll::-webkit-scrollbar { display: none; }
+        .menu-item { 
+            background: #fff; padding: 7px 16px; border-radius: 25px; 
+            font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #eee;
+            transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .menu-item.active { background: #000; color: #fff; border-color: #000; transform: scale(1.05); }
+
+        .container { padding: 12px; max-width: 1200px; margin: 0 auto; }
+
+        /* Ultra Compact Grid: 4 Columns Mobile */
+        .grid { 
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; 
+        }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(8, 1fr); gap: 12px; } }
+
+        /* Animated Product Card */
+        .card { 
+            background: var(--card-bg); border-radius: 12px; overflow: hidden; 
+            display: flex; flex-direction: column; position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.03);
+            animation: fadeInUp 0.6s ease forwards; opacity: 0;
+        }
+        
+        /* Delay each card slightly for "anam2x" effect */
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.15s; }
+        .card:nth-child(3) { animation-delay: 0.2s; }
+        .card:nth-child(4) { animation-delay: 0.25s; }
+        .card:nth-child(n+5) { animation-delay: 0.3s; }
+
+        .img-holder { position: relative; aspect-ratio: 1/1; background: #fdfdfd; overflow: hidden; }
+        .card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .card:hover img { transform: scale(1.1); }
+        
+        .badge { 
+            position: absolute; top: 4px; left: 4px; padding: 2px 6px; 
+            border-radius: 4px; font-size: 7px; font-weight: 800; z-index: 5; 
+            background: var(--accent); color: #fff; box-shadow: 0 2px 4px rgba(255,59,48,0.3);
+        }
+        .badge-sold { background: #333; }
+
+        .is-sold img { filter: grayscale(1) opacity(0.4); }
+        .is-sold::after { 
+            content: "OUT"; position: absolute; top: 40%; left: 0; width: 100%; 
+            text-align: center; font-size: 10px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.4);
+        }
+
+        .info { padding: 6px; text-align: center; flex-grow: 1; }
+        .item-name { font-size: 9px; font-weight: 600; height: 22px; overflow: hidden; color: #444; margin-bottom: 2px; }
+        .new-p { font-weight: 800; font-size: 11px; color: #000; }
+
+        /* Floating Contact UI */
+        .floating-contact { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 3000; }
+        .float-btn { 
+            width: 48px; height: 48px; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.15); 
+            text-decoration: none; font-size: 22px; border: none; cursor: pointer; transition: 0.3s;
+        }
+        .float-btn:active { transform: scale(0.9); }
+
+        /* Modals Glass Style */
+        .modal { 
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            background: white; padding: 25px; border-radius: 20px; z-index: 4000; width: 85%; max-width: 320px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2); animation: fadeInUp 0.4s ease;
+        }
+        .overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.3); z-index: 3900; backdrop-filter: blur(4px); 
+        }
+        
+        input, select, textarea { 
+            width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #eee; 
+            border-radius: 10px; font-size: 13px; background: #f9f9f9; box-sizing: border-box;
+        }
+        .btn-black { 
+            background: #000; color: white; border: none; padding: 14px; 
+            border-radius: 12px; width: 100%; cursor: pointer; font-weight: 700; font-size: 14px; margin-top: 10px;
+        }
+
+        /* Admin Action Overlay */
+        .admin-controls { 
+            display: none; position: absolute; top: 0; left: 0; width: 100%; 
+            height: 100%; background: rgba(255,255,255,0.8); z-index: 20;
+            flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+        }
+        .adm-mode-on .admin-controls { display: flex; }
+        .adm-btn-small { padding: 5px 10px; border-radius: 5px; border: none; font-size: 10px; font-weight: 800; cursor: pointer; color: white; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="toggleAdminMode()">LUXESTEP</div>
+        <div class="menu-scroll" id="catMenu">
+            <button class="menu-item active" onclick="filterCat('All', this)">All</button>
+            <button class="menu-item" onclick="filterCat('Shoes', this)">Shoes</button>
+            <button class="menu-item" onclick="filterCat('Shirt', this)">Shirt</button>
+            <button class="menu-item" onclick="filterCat('T-Shirt', this)">T-Shirt</button>
+            <button class="menu-item" onclick="filterCat('Underwear', this)">Underwear</button>
+            <button class="menu-item" onclick="filterCat('Cap', this)">Cap</button>
+        </div>
+    </header>
+
+    <div class="container" id="mainShop">
+        <div id="productGrid" class="grid"></div>
+        
+        <div style="text-align: center; margin-top: 40px; padding-bottom: 50px;">
+            <p style="font-size: 10px; color: #aaa; letter-spacing: 1px;">© 2024 LUXESTEP OFFICIAL</p>
+            <button id="adminShowBtn" onclick="showModal('adminModal')" style="background:none; border:none; color:#ddd; font-size:10px;">• ADMIN •</button>
+        </div>
+    </div>
+
+    <div class="floating-contact">
+        <a href="https://wa.me/639085123194" target="_blank" class="float-btn" style="background: var(--wa);">💬</a>
+        <a href="https://m.me/61577519363119" target="_blank" class="float-btn" style="background: var(--fb);">Ⓜ️</a>
+    </div>
+
+    <div id="overlay" class="overlay" onclick="closeAll()"></div>
+
+    <div id="adminModal" class="modal">
+        <h3 style="margin:0 0 15px; text-align:center;">Add New Item</h3>
+        <input type="text" id="pName" placeholder="Product Name">
+        <select id="pCat">
+            <option value="Shoes">Shoes</option>
+            <option value="Shirt">Shirt</option>
+            <option value="T-Shirt">T-Shirt</option>
+            <option value="Underwear">Underwear</option>
+            <option value="Cap">Cap</option>
+        </select>
+        <input type="number" id="pNew" placeholder="Price (₱)">
+        <input type="file" id="pFile" accept="image/*">
+        <button class="btn-black" id="uploadBtn" onclick="uploadItem()">POST PRODUCT</button>
+    </div>
+
+    <div id="reviewModal" class="modal">
+        <h3 id="revTitle" style="margin:0; font-size:16px;">Reviews</h3>
+        <div id="reviewList" style="margin: 15px 0; max-height: 150px; overflow-y: auto; font-size: 11px; color:#666;"></div>
+        <input type="text" id="revUser" placeholder="Your Name">
+        <textarea id="revMsg" placeholder="Quality feedback..." rows="2"></textarea>
+        <button class="btn-black" onclick="postReview()">SUBMIT REVIEW</button>
+    </div>
+
+    <script>
+        const API_KEY = "496a17374c90fa8256924b705f324e7b"; 
+        let shopData = JSON.parse(localStorage.getItem('luxe_v7_smooth')) || [];
+        let currentFilter = "All";
+        let isAdmin = false;
+
+        function render() {
+            const grid = document.getElementById('productGrid');
+            const main = document.getElementById('mainShop');
+            const filtered = currentFilter === "All" ? shopData : shopData.filter(p => p.cat === currentFilter);
+
+            // Add class for admin view
+            if(isAdmin) main.classList.add('adm-mode-on');
+            else main.classList.remove('adm-mode-on');
+
+            grid.innerHTML = filtered.map((p, i) => {
+                const origIdx = shopData.findIndex(item => item === p);
+                return `
+                <div class="card ${p.sold ? 'is-sold' : ''}" onclick="openReview(${origIdx})">
+                    <div class="admin-controls">
+                        <button class="adm-btn-small" style="background:#000" onclick="event.stopPropagation(); toggleSold(${origIdx})">${p.sold ? 'RESTOCK' : 'MARK SOLD'}</button>
+                        <button class="adm-btn-small" style="background:red" onclick="event.stopPropagation(); deleteItem(${origIdx})">DELETE</button>
+                    </div>
+                    <div class="img-holder">
+                        ${!p.sold ? '<div class="badge">SALE</div>' : ''}
+                        <img src="${p.img}" loading="lazy">
+                    </div>
+                    <div class="info">
+                        <div class="item-name">${p.name}</div>
+                        <div class="new-p">₱${Number(p.new).toLocaleString()}</div>
+                        <div style="font-size:7px; color:#ffb400; margin-top:3px;">★★★★★ (${p.reviews ? p.reviews.length : 0})</div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function uploadItem() {
+            const file = document.getElementById('pFile').files[0];
+            const name = document.getElementById('pName').value;
+            const price = document.getElementById('pNew').value;
+            const cat = document.getElementById('pCat').value;
+            const btn = document.getElementById('uploadBtn');
+
+            if(!file || !name || !price) return alert("Fill up all!");
+            btn.disabled = true; btn.innerText = "UPDATING SHOP...";
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            try {
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, { method: "POST", body: formData });
+                const data = await res.json();
+                if(data.success) {
+                    shopData.push({ name, new: price, img: data.data.url, cat, sold: false, reviews: [] });
+                    save(); closeAll();
+                }
+            } catch(e) { alert("Error uploading!"); }
+            finally { btn.disabled = false; btn.innerText = "POST PRODUCT"; }
+        }
+
+        // Trick: Click the Logo 5 times to show Admin buttons
+        let clickCount = 0;
+        function toggleAdminMode() {
+            clickCount++;
+            if(clickCount >= 5) {
+                isAdmin = !isAdmin;
+                alert(isAdmin ? "Admin Mode: ON" : "Admin Mode: OFF");
+                clickCount = 0;
+                render();
+            }
+        }
+
+        function toggleSold(idx) { shopData[idx].sold = !shopData[idx].sold; save(); }
+        function deleteItem(idx) { if(confirm("Delete?")) { shopData.splice(idx, 1); save(); } }
+
+        function openReview(idx) {
+            if(shopData[idx].sold || isAdmin) return;
+            activeIdx = idx;
+            const p = shopData[idx];
+            document.getElementById('revTitle').innerText = p.name;
+            const list = document.getElementById('reviewList');
+            list.innerHTML = (p.reviews && p.reviews.length > 0) 
+                ? p.reviews.map(r => `<div style="margin-bottom:8px;"><b>${r.user}</b>: ${r.msg}</div>`).join('')
+                : "No reviews yet. Be the first!";
+            showModal('reviewModal');
+        }
+
+        function postReview() {
+            const user = document.getElementById('revUser').value || "Customer";
+            const msg = document.getElementById('revMsg').value;
+            if(!msg) return;
+            shopData[activeIdx].reviews.push({ user, msg });
+            save(); openReview(activeIdx);
+            document.getElementById('revMsg').value = "";
+        }
+
+        function filterCat(cat, el) {
+            currentFilter = cat;
+            document.querySelectorAll('.menu-item').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            render();
+        }
+
+        function save() { localStorage.setItem('luxe_v7_smooth', JSON.stringify(shopData)); render(); }
+        function showModal(id) { document.getElementById(id).style.display = 'block'; document.getElementById('overlay').style.display = 'block'; }
+        function closeAll() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); document.getElementById('overlay').style.display = 'none'; }
+// --- 1. IMONG FIREBASE CONFIG GI-INSERT NA ---
+const firebaseConfig = {
+    apiKey: "AIzaSyAfsp92gtnIUi6eTcqQ0Z9UWPLc3k4h5sg",
+    authDomain: "lexustep-7d06b.firebaseapp.com",
+    databaseURL: "https://lexustep-7d06b-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "lexustep-7d06b",
+    storageBucket: "lexustep-7d06b.firebasestorage.app",
+    messagingSenderId: "774622289823",
+    appId: "1:774622289823:web:2bda4969318a04f1bd67aa",
+    measurementId: "G-HMD8XDHZ3P"
+};
+
+        render();
+    </script>
+</body>
+  </html>
